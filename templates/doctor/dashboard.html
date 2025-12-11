@@ -1,0 +1,247 @@
+{# doctor/templates/doctor/dashboard.html #}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Doctor Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", Arial, sans-serif;
+      background: #f3f4f6;
+    }
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 230px;
+      background: #111827;
+      color: #e5e7eb;
+      padding: 20px 16px;
+      box-sizing: border-box;
+    }
+    .sidebar h2 {
+      font-size: 20px;
+      margin: 0 0 24px 0;
+      color: #fff;
+      text-align: center;
+    }
+    .menu {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .menu a {
+      display: block;
+      padding: 10px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: #e5e7eb;
+      font-size: 14px;
+      background: transparent;
+      border: 1px solid transparent;
+    }
+    .menu a.active,
+    .menu a:hover {
+      background: #1f2937;
+      border-color: #4b5563;
+    }
+    /* Doctors List button – My Profile सारखाच dark color */
+    .menu a.primary {
+      background: #1f2937;
+      border-color: #4b5563;
+      color: #e5e7eb;
+    }
+
+    .content {
+      flex: 1;
+      padding: 24px;
+      box-sizing: border-box;
+    }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px 18px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .card h1 {
+      margin: 0 0 12px 0;
+      font-size: 24px;
+    }
+    .muted {
+      color: #6b7280;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 24px;
+      margin-top: 12px;
+    }
+    .info-label {
+      font-size: 13px;
+      color: #6b7280;
+    }
+    .info-value {
+      font-size: 15px;
+      color: #111827;
+    }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .logout-link {
+      font-size: 13px;
+      color: #2563eb;
+      text-decoration: none;
+    }
+    .logout-link:hover {
+      text-decoration: underline;
+    }
+    .no-profile {
+      color: #b91c1c;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 800px){
+      .layout { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        gap: 8px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .info-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h2>Doctor Panel</h2>
+    <nav class="menu">
+
+      <!-- My Profile – सर्व लॉग-इन doctors साठी -->
+      <a href="{% url 'doctor:dashboard' %}" class="active">My Profile</a>
+
+      <!-- Doctors List – doctor + admin दोघांसाठी -->
+      <a href="{% url 'doctor:list' %}" class="primary">Doctors List</a>
+
+      <!-- Create Doctor – फक्त admin -->
+      {% if request.user.role == "admin" %}
+        <a href="{% url 'doctor:create' %}">Create Doctor</a>
+      {% endif %}
+
+      <!-- Patients List – doctor/admin दोघांना -->
+      <a href="{% url 'patient:doctor_patient_list' %}">Patients List</a>
+
+      <!-- Logout -->
+      <a href="{% url 'users:logout' %}" class="logout-link">Logout</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <div class="card">
+      <div class="top-row">
+        <div>
+          <h1>
+            {% if doctor %}
+              Dr. {{ doctor.full_name }}
+            {% else %}
+              Doctor Profile
+            {% endif %}
+          </h1>
+
+          <div class="muted">
+            {% if doctor and doctor.specialization %}
+              {{ doctor.specialization }}
+            {% else %}
+              Specialization not set
+            {% endif %}
+          </div>
+        </div>
+
+        <div>
+          {% if doctor %}
+            <!-- Logged-in doctor साठी Edit Profile -->
+            <a href="{% url 'doctor:update' doctor.id %}"
+               class="logout-link"
+               style="margin-right: 12px;">
+              Edit Profile
+            </a>
+          {% endif %}
+          <a href="{% url 'users:logout' %}" class="logout-link">Logout</a>
+        </div>
+      </div>
+
+      {% if doctor %}
+        <div class="info-grid">
+          <div>
+            <div class="info-label">Experience</div>
+            <div class="info-value">
+              {% if doctor.experience_years %}
+                {{ doctor.experience_years }} years
+              {% else %}
+                Not specified
+              {% endif %}
+            </div>
+          </div>
+
+          <div>
+            <div class="info-label">Phone</div>
+            <div class="info-value">
+              {% if doctor.phone %}
+                {{ doctor.phone }}
+              {% else %}
+                Not specified
+              {% endif %}
+            </div>
+          </div>
+
+          <div>
+            <div class="info-label">Clinic Name</div>
+            <div class="info-value">
+              {% if doctor.clinic_name %}
+                {{ doctor.clinic_name }}
+              {% else %}
+                Not specified
+              {% endif %}
+            </div>
+          </div>
+
+          <div>
+            <div class="info-label">Address</div>
+            <div class="info-value">
+              {% if doctor.address %}
+                {{ doctor.address }}
+              {% else %}
+                Not specified
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <p class="no-profile">
+          No doctor profile is linked to this user yet.<br>
+          Please contact admin to create/assign your doctor profile.
+        </p>
+      {% endif %}
+    </div>
+  </main>
+</div>
+
+</body>
+</html>

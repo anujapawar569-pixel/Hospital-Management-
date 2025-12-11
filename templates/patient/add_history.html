@@ -1,0 +1,25 @@
+{# templates/patient/add_history.html #}
+<form method="post" class="mb-3">
+  {% csrf_token %}
+  {{ hform.non_field_errors }}
+  <div class="mb-2">
+    <label>Date</label>
+    {{ hform.date }}
+    {{ hform.date.errors }}
+  </div>
+  <div class="mb-2">
+    <label>BP</label>
+    {{ hform.bp }}
+    {{ hform.bp.errors }}
+  </div>
+  <div class="mb-2">
+    <label>Sugar</label>
+    {{ hform.sugar }}
+    {{ hform.sugar.errors }}
+  </div>
+  <div class="mb-2">
+    <label>Notes</label>
+    {{ hform.notes }}
+  </div>
+  <button type="submit" name="add_history" class="btn btn-primary">Add History</button>
+</form>

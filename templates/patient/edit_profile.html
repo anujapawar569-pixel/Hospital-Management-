@@ -1,0 +1,30 @@
+{# templates/patient/edit_profile.html #}
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h3>Edit Patient Profile</h3>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {{ form.as_p }}
+    <button class="btn btn-success">Save</button>
+    <a href="{% url 'patient:detail' patient.pk %}" class="btn btn-secondary">Cancel</a>
+  </form>
+</div>
+
+<script>
+  // show/hide children_count if married checkbox exists
+  const married = document.querySelector('[name="married"]');
+  const children = document.querySelector('[name="children_count"]');
+  if(married && children){
+    function toggle(){
+      const p = children.closest('p') || children.parentElement;
+      if(married.checked) p.style.display = '';
+      else p.style.display = 'none';
+    }
+    married.addEventListener('change', toggle);
+    toggle();
+  }
+</script>
+{% endblock %}
+

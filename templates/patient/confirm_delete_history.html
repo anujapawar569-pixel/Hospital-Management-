@@ -1,0 +1,22 @@
+{# patient/templates/patient/doctor_confirm_delete_history.html #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Delete History</title>
+</head>
+<body>
+  <h2>Delete this history record?</h2>
+  <p>
+    Patient: {{ patient.patient_id }} - {{ patient.name }}<br>
+    Date: {{ history.date }}<br>
+    BP: {{ history.bp }}, Sugar: {{ history.sugar }}
+  </p>
+
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit">Yes, Delete</button>
+    <a href="{% url 'patient:doctor_patient_history' patient.id %}">Cancel</a>
+  </form>
+</body>
+</html>

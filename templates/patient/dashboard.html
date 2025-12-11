@@ -1,0 +1,229 @@
+{# patient/templates/patient/dashboard.html #}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Patient Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", Arial, sans-serif;
+      background: #f3f4f6;
+    }
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 230px;
+      background: #111827;
+      color: #e5e7eb;
+      padding: 20px 16px;
+      box-sizing: border-box;
+    }
+    .sidebar h2 {
+      font-size: 20px;
+      margin: 0 0 24px 0;
+      color: #fff;
+      text-align: center;
+    }
+    .menu {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .menu a {
+      display: block;
+      padding: 10px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: #e5e7eb;
+      font-size: 14px;
+      background: transparent;
+      border: 1px solid transparent;
+    }
+    .menu a.active,
+    .menu a:hover {
+      background: #1f2937;
+      border-color: #4b5563;
+    }
+
+    .content {
+      flex: 1;
+      padding: 24px;
+      box-sizing: border-box;
+    }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px 18px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .card h1 {
+      margin: 0 0 4px 0;
+      font-size: 24px;
+    }
+    .patient-id {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .muted {
+      color: #6b7280;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 24px;
+      margin-top: 12px;
+    }
+    .info-label {
+      font-size: 13px;
+      color: #6b7280;
+    }
+    .info-value {
+      font-size: 15px;
+      color: #111827;
+    }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 6px;
+    }
+    .top-right {
+      text-align: right;
+      margin-left: 12px;
+    }
+    .link {
+      font-size: 13px;
+      color: #2563eb;
+      text-decoration: none;
+      margin-left: 10px;
+    }
+    .link:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 800px){
+      .layout { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        gap: 8px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .info-grid { grid-template-columns: 1fr; }
+      .top-row { flex-direction: column; align-items: flex-start; }
+      .top-right { margin-top: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h2>Patient Panel</h2>
+    <nav class="menu">
+      <a href="{% url 'patient:dashboard' %}" class="active">My Profile</a>
+      <a href="{% url 'patient:history' %}">My Medical History</a>
+      <a href="{% url 'patient:doctors' %}">Available Doctors</a>
+      <a href="{% url 'users:logout' %}">Logout</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <div class="card">
+
+      <div class="top-row">
+        <div>
+          <!-- 🔹 Patient Name -->
+          <h1>{{ patient.name }}</h1>
+
+          <!-- 🔹 Patient ID just under name -->
+          <div class="patient-id">
+            Patient ID: <b>{{ patient.patient_id }}</b>
+          </div>
+        </div>
+
+        <div class="top-right">
+          <a href="{% url 'patient:update' %}" class="link">Edit Profile</a>
+          <a href="{% url 'users:logout' %}" class="link">Logout</a>
+        </div>
+      </div>
+
+      <!-- Gender + DOB line -->
+      <div class="muted">
+        {% if patient.gender == "M" %}
+          Male
+        {% elif patient.gender == "F" %}
+          Female
+        {% else %}
+          Other
+        {% endif %}
+        {% if patient.birthdate %}
+          • {{ patient.birthdate|date:"M d, Y" }}
+        {% endif %}
+      </div>
+
+      <!-- बाकी माहिती grid मध्ये -->
+      <div class="info-grid">
+        <div>
+          <div class="info-label">Blood Group</div>
+          <div class="info-value">
+            {{ patient.blood_group|default:"Not specified" }}
+          </div>
+        </div>
+
+        <div>
+          <div class="info-label">Phone</div>
+          <div class="info-value">
+            {{ patient.contact_number|default:"Not specified" }}
+          </div>
+        </div>
+
+        <div>
+          <div class="info-label">Address</div>
+          <div class="info-value">
+            {{ patient.address|default:"Not specified" }}
+          </div>
+        </div>
+
+        <div>
+          <div class="info-label">Emergency Contact</div>
+          <div class="info-value">
+            {{ patient.emergency_contact|default:"Not specified" }}
+          </div>
+        </div>
+
+        <div>
+          <div class="info-label">Marital Status</div>
+          <div class="info-value">
+            {% if patient.married %}
+              Married
+              {% if patient.children_count %}
+                • {{ patient.children_count }} child{% if patient.children_count|add:'0' > 1 %}ren{% endif %}
+              {% endif %}
+            {% else %}
+              Unmarried
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+</body>
+</html>

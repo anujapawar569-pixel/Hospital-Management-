@@ -1,0 +1,415 @@
+{# templates/patient/patient_history.html #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Medical History</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", Arial, sans-serif;
+      background: #f3f4f6;
+    }
+
+    h1 {
+      text-align: center;
+      margin-top: 25px;
+      font-size: 30px;
+      letter-spacing: 0.03em;
+    }
+
+    .summary-box {
+      max-width: 1150px;
+      margin: 20px auto;
+      background: #ffffff;
+      padding: 14px 22px;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+      display: flex;
+      gap: 40px;
+      justify-content: space-between;
+      font-size: 15px;
+    }
+
+    .summary-item span {
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .table-wrapper {
+      max-width: 1150px;
+      margin: 0 auto 60px auto;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.1);
+      overflow: hidden;
+    }
+
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      background: #020617;
+      color: #e5e7eb;
+    }
+
+    .table-header-title {
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    /* Add History button (top-right of table) */
+    #openModalBtn {
+      background: #10b981;
+      border: none;
+      padding: 8px 16px;
+      font-size: 14px;
+      color: #ffffff;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    #openModalBtn:hover {
+      background: #059669;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.55);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 10px 14px;
+      font-size: 14px;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    th {
+      background: #020617;
+      color: #f9fafb;
+      font-weight: 500;
+    }
+
+    tr:nth-child(even) td {
+      background: #f9fafb;
+    }
+
+    .actions-cell {
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 6px 12px;
+      font-size: 13px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .btn-edit {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .btn-edit:hover {
+      background: #15803d;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
+
+    .empty-row {
+      text-align: center;
+      padding: 20px 0;
+      color: #6b7280;
+    }
+
+    /* -------- Modal Styles -------- */
+    #addHistoryModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(3px);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      width: 420px;
+      max-width: 94%;
+      border-radius: 16px;
+      padding: 20px 22px 18px 22px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.35);
+      animation: zoomIn 0.25s ease-out;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: #6b7280;
+    }
+
+    .modal-close:hover {
+      color: #111827;
+    }
+
+    .modal-field label {
+      display: block;
+      font-size: 13px;
+      color: #374151;
+      margin: 6px 0 2px 0;
+    }
+
+    .modal-field input,
+    .modal-field textarea {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      font-size: 14px;
+      box-sizing: border-box;
+      font-family: inherit;
+    }
+
+    .modal-field textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-save {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .btn-save:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-cancel {
+      background: #6b7280;
+      color: #ffffff;
+    }
+    .btn-cancel:hover {
+      background: #4b5563;
+    }
+
+    @keyframes zoomIn {
+      from {
+        transform: scale(0.85);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    /* small screen tweak */
+    @media (max-width: 768px) {
+      .summary-box {
+        flex-direction: column;
+        gap: 8px;
+      }
+      th, td {
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Medical History</h1>
+
+  <!-- Patient Summary -->
+  <div class="summary-box">
+    <div class="summary-item">
+      <span>Patient ID:</span> {{ patient.patient_id }}
+    </div>
+    <div class="summary-item">
+      <span>Name:</span> {{ patient.name }}
+    </div>
+    <div class="summary-item">
+      <span>Mobile:</span> {{ patient.contact_number }}
+    </div>
+    <div class="summary-item">
+      <span>Blood Group:</span> {{ patient.blood_group }}
+    </div>
+  </div>
+
+  <!-- History Table + Add Button -->
+  <div class="table-wrapper">
+
+    <div class="table-header">
+      <div class="table-header-title">Previous Records</div>
+
+      {# Show Add button only for doctor/admin or when view provided form_present #}
+      {% if request.user.role == "doctor" or request.user.role == "admin" or form_present %}
+      <button id="openModalBtn">+ Add Medical Record</button>
+      {% endif %}
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 18%;">Date</th>
+          <th style="width: 15%;">BP</th>
+          <th style="width: 18%;">Sugar</th>
+          <th>Notes</th>
+          <th style="width: 140px; text-align:center;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rec in histories %}
+        <tr>
+          <td>{{ rec.date|date:"F j, Y" }}</td>
+          <td>{{ rec.bp }}</td>
+          <td>{{ rec.sugar }}</td>
+          <td>{{ rec.notes|linebreaksbr }}</td>
+          <td class="actions-cell">
+            {# Edit/Delete only for doctor/admin #}
+            {% if request.user.role == "doctor" or request.user.role == "admin" %}
+              <a href="{% url 'patient:doctor_edit_history' patient.id rec.id %}" class="btn btn-edit">Edit</a>
+
+              <form action="{% url 'patient:doctor_delete_history' patient.id rec.id %}"
+                    method="post"
+                    style="display:inline;"
+                    onsubmit="return confirm('Delete this record?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Delete</button>
+              </form>
+            {% else %}
+              — 
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" class="empty-row">No records found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+  </div>
+
+  <!-- Add History Modal -->
+  {# Modal is rendered only if user can add (doctor/admin or form_present) #}
+  {% if request.user.role == "doctor" or request.user.role == "admin" or form_present %}
+  <div id="addHistoryModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Add New Medical Record</h3>
+        <button type="button" class="modal-close" onclick="closeHistoryModal()">&times;</button>
+      </div>
+
+      {# POSTs to current URL (doctor_patient_history view expects POST on its URL) #}
+      <form method="post" action="">
+        {% csrf_token %}
+
+        <div class="modal-field">
+          <label for="id_date">Date</label>
+          <input id="id_date" type="date" name="date" required>
+        </div>
+
+        <div class="modal-field">
+          <label for="id_bp">Blood Pressure</label>
+          <input id="id_bp" type="text" name="bp" placeholder="e.g. 120/80" required>
+        </div>
+
+        <div class="modal-field">
+          <label for="id_sugar">Sugar Level</label>
+          <input id="id_sugar" type="text" name="sugar" placeholder="e.g. 90 mg/dL" required>
+        </div>
+
+        <div class="modal-field">
+          <label for="id_notes">Notes</label>
+          <textarea id="id_notes" name="notes" placeholder="Any additional notes"></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-cancel" onclick="closeHistoryModal()">Cancel</button>
+          <button type="submit" class="btn btn-save">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+
+  <script>
+    const modal = document.getElementById("addHistoryModal");
+    const openBtn = document.getElementById("openModalBtn");
+
+    function openHistoryModal() {
+      if (!modal) return;
+      modal.style.display = "flex";
+      modal.setAttribute("aria-hidden", "false");
+    }
+    function closeHistoryModal() {
+      if (!modal) return;
+      modal.style.display = "none";
+      modal.setAttribute("aria-hidden", "true");
+    }
+
+    if (openBtn) {
+      openBtn.addEventListener("click", openHistoryModal);
+    }
+
+    // click outside card to close
+    if (modal) {
+      modal.addEventListener("click", function(e){
+        if (e.target === modal) {
+          closeHistoryModal();
+        }
+      });
+    }
+
+    // ESC key to close
+    document.addEventListener("keydown", function(e){
+      if (e.key === "Escape") {
+        closeHistoryModal();
+      }
+    });
+  </script>
+
+</body>
+</html>

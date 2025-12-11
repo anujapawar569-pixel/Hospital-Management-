@@ -1,0 +1,92 @@
+{# patient/templates/patient/doctor_patient_list.html #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Patients List</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f3f4f6; padding: 30px; }
+    h1 { text-align: center; margin-bottom: 25px; }
+    .back-link {
+      margin-left: 6%;
+      margin-bottom: 20px;
+      display: inline-block;
+      color: #2563eb;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 90%;
+      margin: auto;
+      background: #fff;
+      box-shadow: 0 0 12px rgba(0,0,0,0.08);
+    }
+    th, td {
+      border: 1px solid #dcdcdc;
+      padding: 10px;
+      font-size: 14px;
+      text-align: left;
+    }
+    th {
+      background: #1f2937;
+      color: #fff;
+    }
+    .history-btn {
+      display:inline-block;
+      padding:6px 10px;
+      border-radius:4px;
+      text-decoration:none;
+      background:#2563eb;
+      color:#fff;
+      font-size:13px;
+    }
+    .history-btn:hover {
+      background:#1d4ed8;
+    }
+  </style>
+</head>
+<body>
+
+  <a href="{% url 'doctor:dashboard' %}" class="back-link">← Back to Doctor Dashboard</a>
+
+  <h1>Patients List</h1>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Patient ID</th>
+        <th>Name</th>
+        <th>Mobile</th>
+        <th>Gender</th>
+        <th>Blood Group</th>
+        <th>Address</th>
+        <th>History</th>  {# 👈 नवीन column #}
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for p in patients %}
+      <tr>
+        <td>{{ p.patient_id }}</td>
+        <td>{{ p.name }}</td>
+        <td>{{ p.contact_number }}</td>
+        <td>{{ p.get_gender_display }}</td>
+        <td>{{ p.blood_group }}</td>
+        <td>{{ p.address }}</td>
+        <td>
+          <a href="{% url 'patient:doctor_patient_history' p.id %}" class="history-btn">
+            View History
+          </a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="7" style="text-align:center;">No patients found.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+</body>
+</html>

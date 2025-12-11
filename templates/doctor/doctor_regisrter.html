@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Doctor Registration</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width:900px; margin:24px auto; padding:0 16px; }
+    .container { border:1px solid #ddd; padding:20px; border-radius:8px; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+    h1 { margin-top:0; }
+    .errors { background:#fee; border:1px solid #fbb; padding:10px; margin-bottom:12px; }
+    .success { background:#efe; border:1px solid #bfb; padding:10px; margin-bottom:12px; }
+    form > div { margin-bottom:12px; }
+    label { display:block; font-weight:600; margin-bottom:6px; }
+    input[type="text"], input[type="email"], input[type="password"], textarea, select {
+      width:100%; padding:8px; box-sizing:border-box; border:1px solid #ccc; border-radius:4px;
+    }
+    button { padding:10px 16px; border:none; border-radius:6px; background:#2563eb; color:white; cursor:pointer; }
+    .small { font-size:0.9rem; color:#555; }
+    .row { display:flex; gap:12px; }
+    .col { flex:1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Doctor Registration</h1>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="{% if message.tags %}{{ message.tags }}{% endif %}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    {% if form_errors %}
+      <div class="errors">
+        {{ form_errors }}
+      </div>
+    {% endif %}
+
+    <!-- POSTs to current URL. Make sure your view renders with `render(request, ...)`. -->
+    <form method="post" action="">
+      {% csrf_token %}
+
+      <fieldset>
+        <legend><strong>Account information</strong></legend>
+        <div class="row">
+          <div class="col">
+            <label for="id_username">Username</label>
+            {{ user_form.username }}
+            {% if user_form.username.errors %}<div class="errors">{{ user_form.username.errors }}</div>{% endif %}
+          </div>
+          <div class="col">
+            <label for="id_email">Email</label>
+            {{ user_form.email }}
+            {% if user_form.email.errors %}<div class="errors">{{ user_form.email.errors }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label for="id_first_name">First name</label>
+            {{ user_form.first_name }}
+            {% if user_form.first_name.errors %}<div class="errors">{{ user_form.first_name.errors }}</div>{% endif %}
+          </div>
+          <div class="col">
+            <label for="id_last_name">Last name</label>
+            {{ user_form.last_name }}
+            {% if user_form.last_name.errors %}<div class="errors">{{ user_form.last_name.errors }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label for="id_password">Password</label>
+            {{ user_form.password }}
+            {% if user_form.password.errors %}<div class="errors">{{ user_form.password.errors }}</div>{% endif %}
+          </div>
+          <div class="col">
+            <label for="id_password2">Confirm password</label>
+            {{ user_form.password2 }}
+            {% if user_form.password2.errors %}<div class="errors">{{ user_form.password2.errors }}</div>{% endif %}
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset style="margin-top:14px;">
+        <legend><strong>Profile</strong></legend>
+        <div>
+          <label for="id_phone">Phone</label>
+          {{ profile_form.phone }}
+          {% if profile_form.phone.errors %}<div class="errors">{{ profile_form.phone.errors }}</div>{% endif %}
+        </div>
+
+        <div>
+          <label for="id_specialization">Specialization</label>
+          {{ profile_form.specialization }}
+          {% if profile_form.specialization.errors %}<div class="errors">{{ profile_form.specialization.errors }}</div>{% endif %}
+        </div>
+
+        <div>
+          <label for="id_qualifications">Qualifications</label>
+          {{ profile_form.qualifications }}
+          {% if profile_form.qualifications.errors %}<div class="errors">{{ profile_form.qualifications.errors }}</div>{% endif %}
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label for="id_experience_years">Experience (years)</label>
+            {{ profile_form.experience_years }}
+            {% if profile_form.experience_years.errors %}<div class="errors">{{ profile_form.experience_years.errors }}</div>{% endif %}
+          </div>
+          <div class="col">
+            <label for="id_clinic_address">Clinic address</label>
+            {{ profile_form.clinic_address }}
+            {% if profile_form.clinic_address.errors %}<div class="errors">{{ profile_form.clinic_address.errors }}</div>{% endif %}
+          </div>
+        </div>
+      </fieldset>
+
+      <div style="margin-top:14px;">
+        <button type="submit">Register</button>
+        <span class="small"> Already registered? <a href="{% url 'login' %}">Log in</a></span>
+      </div>
+    </form>
+  </div>
+
+  <!-- small debug helper (remove in production) -->
+  <script>
+    // Useful to debug CSRF token mismatch: prints cookie and hidden input token
+    (function(){
+      try {
+        const getCookie = (name) => {
+          const v = document.cookie.split('; ').find(row => row.startsWith(name + '='));
+          return v ? decodeURIComponent(v.split('=')[1]) : null;
+        };
+        const cookieToken = getCookie('csrftoken');
+        const input = document.querySelector('input[name="csrfmiddlewaretoken"]');
+        const inputToken = input ? input.value : null;
+        console.log('csrftoken cookie:', cookieToken);
+        console.log('csrfmiddlewaretoken input:', inputToken);
+      } catch(e) { /* silent */ }
+    })();
+  </script>
+</body>
+</html>

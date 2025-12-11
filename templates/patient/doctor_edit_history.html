@@ -1,0 +1,81 @@
+{# patient/templates/patient/doctor_edit_history.html #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Edit History - {{ patient.name }}</title>
+  <style>
+    body { font-family:Poppins, Arial, sans-serif; background:#f3f4f6; margin:0; padding:20px; }
+    .card {
+      max-width:600px;
+      margin:40px auto;
+      background:#fff;
+      border-radius:10px;
+      padding:18px 20px;
+      box-shadow:0 4px 12px rgba(0,0,0,0.05);
+    }
+    h1 { margin:0 0 10px 0; font-size:22px; }
+    .sub { font-size:14px; color:#6b7280; margin-bottom:14px; }
+    label { font-size:14px; color:#374151; display:block; margin:6px 0 3px 0; }
+    input, textarea {
+      width:100%;
+      padding:8px 10px;
+      border:1px solid #d1d5db;
+      border-radius:8px;
+      font-size:14px;
+      box-sizing:border-box;
+      font-family:inherit;
+    }
+    textarea { resize:vertical; min-height:70px; }
+    button, a.btn {
+      display:inline-block;
+      padding:8px 14px;
+      font-size:14px;
+      border-radius:8px;
+      border:none;
+      cursor:pointer;
+      text-decoration:none;
+      margin-top:10px;
+    }
+    .btn-primary {
+      background:#2563eb;
+      color:#fff;
+    }
+    .btn-primary:hover { background:#1d4ed8; }
+    .btn-secondary {
+      background:#e5e7eb;
+      color:#111827;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h1>Edit Medical Record</h1>
+  <div class="sub">
+    {{ patient.patient_id }} • {{ patient.name }}
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    <label>Date</label>
+    {{ form.date }}
+
+    <label>BP</label>
+    {{ form.bp }}
+
+    <label>Sugar</label>
+    {{ form.sugar }}
+
+    <label>Notes</label>
+    {{ form.notes }}
+
+    <br>
+    <button type="submit" class="btn-primary">Save Changes</button>
+    <a href="{% url 'patient:doctor_patient_history' patient.id %}" class="btn btn-secondary">Cancel</a>
+  </form>
+</div>
+
+</body>
+</html>
+

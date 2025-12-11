@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Admin Dashboard</h2>
+
+  <h4>Doctors</h4>
+  <ul>
+    {% for d in doctors %}
+      <li>{{ d.username }} ({{ d.email }})</li>
+    {% empty %}
+      <li>No doctors yet.</li>
+    {% endfor %}
+  </ul>
+
+  <h4>Patients</h4>
+  <ul>
+    {% for p in patients %}
+      <li>{{ p.username }} ({{ p.email }})</li>
+    {% empty %}
+      <li>No patients yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

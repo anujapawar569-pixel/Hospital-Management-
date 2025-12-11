@@ -1,0 +1,150 @@
+{# patient/templates/patient/doctors_list.html #}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Doctors List</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", Arial, sans-serif;
+      background: #f3f4f6;
+    }
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 230px;
+      background: #111827;
+      color: #e5e7eb;
+      padding: 20px 16px;
+      box-sizing: border-box;
+    }
+    .sidebar h2 {
+      font-size: 20px;
+      margin: 0 0 24px 0;
+      color: #fff;
+      text-align: center;
+    }
+    .menu {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .menu a {
+      display: block;
+      padding: 10px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: #e5e7eb;
+      font-size: 14px;
+      background: transparent;
+      border: 1px solid transparent;
+    }
+    .menu a.active,
+    .menu a:hover {
+      background: #1f2937;
+      border-color: #4b5563;
+    }
+    .menu a.primary {
+      background: #1f2937;
+      border-color: #4b5563;
+      color: #e5e7eb;
+    }
+
+    .content {
+      flex: 1;
+      padding: 24px;
+      box-sizing: border-box;
+    }
+
+    h1 { text-align: center; margin-bottom: 25px; }
+
+    table {
+      width: 95%;
+      margin: auto;
+      border-collapse: collapse;
+      background: white;
+      box-shadow: 0px 0px 12px rgba(0,0,0,0.08);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 12px;
+      border: 1px solid #e5e7eb;
+      font-size: 14px;
+      text-align: left;
+    }
+
+    th {
+      background: #1f2937;
+      color: white;
+      font-weight: bold;
+    }
+    td { background: #ffffff; }
+    
+    .logout-link {
+      font-size: 13px;
+      color: #2563eb;
+      text-decoration: none;
+    }
+    .logout-link:hover { text-decoration: underline; }
+  </style>
+</head>
+
+<body>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h2>Patient Panel</h2>
+    <nav class="menu">
+
+      <a href="{% url 'patient:dashboard' %}">My Profile</a>
+
+      <!-- Doctors List Highlight -->
+      <a href="{% url 'patient:doctors' %}" class="primary active">Doctors List</a>
+
+      <a href="{% url 'users:logout' %}" class="logout-link">Logout</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <h1>Available Doctors</h1>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Doctor Name</th>
+          <th>Specialization</th>
+          <th>Experience</th>
+          <th>Clinic</th>
+          <th>Phone</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for d in doctors %}
+        <tr>
+          <td>Dr. {{ d.full_name }}</td>
+          <td>{{ d.specialization }}</td>
+          <td>{{ d.experience_years }} years</td>
+          <td>{{ d.clinic_name }}</td>
+          <td>{{ d.phone }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" style="text-align:center;">No doctors found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </main>
+</div>
+
+</body>
+</html>

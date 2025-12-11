@@ -1,0 +1,40 @@
+{# templates/patient/list.html #}
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Patients</h2>
+
+  <form method="get" class="mb-3" action="{% url 'patient:list' %}">
+    <div class="input-group">
+      <input name="q" value="{{ q }}" placeholder="Search by name, ID or phone" class="form-control" />
+      <button class="btn btn-primary" type="submit">Search</button>
+      <a href="{% url 'patient:create' %}" class="btn btn-success ms-2">Create</a>
+    </div>
+  </form>
+
+  <table class="table table-striped">
+    <thead>
+      <tr><th>ID</th><th>Name</th><th>Contact</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+      {% for p in patients %}
+      <tr>
+        <td><a href="{% url 'patient:detail' p.pk %}">{{ p.patient_id }}</a></td>
+        <td>{{ p.name }}</td>
+        <td>{{ p.contact_number }}</td>
+        <td>
+          <a class="btn btn-sm btn-info" href="{% url 'patient:detail' p.pk %}">History</a>
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'patient:update' p.pk %}">Edit</a>
+          <form method="post" action="{% url 'patient:delete' p.pk %}" style="display:inline;">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4">No patients found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
